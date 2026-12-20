@@ -1,0 +1,15 @@
+{
+  "name": "skills-hub",
+  "private": true,
+  "type": "module",
+  "description": "Local Skills Hub: browse, security-check, install and build Claude Code skills.",
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=18" },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "*",
+    "@anthropic-ai/foundry-sdk": "*"
+  }
+}

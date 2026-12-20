@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="hub-token" content="__HUB_TOKEN__">
+  <meta name="color-scheme" content="dark">
+  <title>Skills Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible+Mono:wght@400;500&family=Atkinson+Hyperlegible+Next:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:opsz,wght@12..96,500..800&display=swap">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+  <script src="/zip.js" defer></script>
+  <script src="/builder.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#results">Skip to the list</a>
+
+  <header class="top">
+    <div class="brand">
+      <h1>Skills Hub</h1>
+      <p class="lede">Every plugin your Claude app can install, what arrived since yesterday, and what's climbing on GitHub. Each one is security-checked before it shows up here.</p>
+    </div>
+    <div class="check" aria-live="polite">
+      <p id="check-status">Loading skills…</p>
+      <button id="check-now" class="btn btn-quiet" type="button">Check now</button>
+    </div>
+    <label class="search">
+      <span class="visually-hidden">Search skills</span>
+      <input id="q" type="search" placeholder="Search skills" autocomplete="off" spellcheck="false">
+    </label>
+  </header>
+
+  <div class="layout">
+    <nav class="rail" aria-label="Views">
+      <ul id="views" class="views" role="list"></ul>
+      <div id="filters" class="filters"></div>
+    </nav>
+
+    <main id="results" tabindex="-1">
+      <div class="results-head">
+        <div>
+          <h2 id="view-title">Loading</h2>
+          <p id="view-note" class="view-note"></p>
+        </div>
+        <label class="sort">Sort by
+          <select id="sort"></select>
+        </label>
+      </div>
+      <ol id="list" class="list" role="list"></ol>
+      <div id="empty" class="empty" hidden></div>
+      <button id="more" class="btn btn-quiet more" type="button" hidden>Show more</button>
+      <section id="extra" class="extra" hidden></section>
+
+      <section id="builder" class="builder" hidden aria-label="Skill builder">
+        <div class="b-bar">
+          <p id="b-ai-status" class="b-ai"></p>
+          <button id="b-ai-settings" class="btn btn-quiet" type="button">AI settings</button>
+        </div>
+        <div class="b-bar">
+          <p id="b-rules-status" class="b-ai"></p>
+          <button id="b-rules-toggle" class="btn btn-quiet" type="button" aria-expanded="false" aria-controls="b-rules">Show best practices</button>
+        </div>
+        <div id="b-rules" class="b-rules" hidden></div>
+
+        <form id="b-form" class="b-form" novalidate>
+          <label class="b-field">
+            <span class="b-label">What should the skill do?</span>
+            <textarea id="b-purpose" rows="3" required maxlength="3000" placeholder="Summarize meeting notes into action items with an owner and due date for each."></textarea>
+          </label>
+          <label class="b-field">
+            <span class="b-label">When should Claude use it? <span class="b-opt">Optional</span></span>
+            <textarea id="b-when" rows="2" maxlength="1500" placeholder="When I paste meeting notes or a transcript, or ask for action items."></textarea>
+          </label>
+
+          <fieldset class="b-field">
+            <legend class="b-label">What it may do</legend>
+            <div class="b-checks">
+              <label><input type="checkbox" id="b-read" checked> Read files</label>
+              <label><input type="checkbox" id="b-edit"> Edit files</label>
+              <label><input type="checkbox" id="b-run"> Run commands</label>
+              <label><input type="checkbox" id="b-web"> Use the web</label>
+            </div>
+            <label class="b-sub" id="b-commands-wrap" hidden>
+              <span>Which commands? Separate them with commas.</span>
+              <input id="b-commands" type="text" maxlength="400" placeholder="git log, npm test" autocomplete="off" spellcheck="false">
+            </label>
+            <label class="b-inline"><input type="checkbox" id="b-preapprove"> Let it read files and run those commands without asking each time</label>
+            <p class="b-hint">Editing files, using the web, and commands that delete, install, push or deploy always need your OK.</p>
+          </fieldset>
+
+          <fieldset class="b-field">
+            <legend class="b-label">Who starts it</legend>
+            <div class="b-radios">
+              <label><input type="radio" name="b-invoke" value="recommended" checked> Recommended <span class="b-opt">Claude decides, unless it changes things outside the chat</span></label>
+              <label><input type="radio" name="b-invoke" value="auto"> Claude, whenever a request matches</label>
+              <label><input type="radio" name="b-invoke" value="manual"> Only me, by typing its name</label>
+            </div>
+          </fieldset>
+
+          <details class="b-more">
+            <summary>More options</summary>
+            <label class="b-field"><span class="b-label">Name <span class="b-opt">Suggested from the description if empty</span></span>
+              <input id="b-name" type="text" maxlength="64" placeholder="summarizing-meeting-notes" autocomplete="off" spellcheck="false"></label>
+            <label class="b-field"><span class="b-label">Steps <span class="b-opt">One per line</span></span>
+              <textarea id="b-steps" rows="3" maxlength="4000" placeholder="Find every decision and task&#10;Assign each to the person named&#10;List open questions last"></textarea></label>
+            <label class="b-field"><span class="b-label">What the result should look like</span>
+              <textarea id="b-output" rows="2" maxlength="1500" placeholder="A Markdown table: task, owner, due date."></textarea></label>
+            <label class="b-field"><span class="b-label">Example request</span>
+              <input id="b-example" type="text" maxlength="1000" placeholder="Turn these notes into action items" autocomplete="off"></label>
+            <label class="b-field"><span class="b-label">Input it takes</span>
+              <input id="b-args" type="text" maxlength="120" placeholder="[file]" autocomplete="off" spellcheck="false"></label>
+            <fieldset class="b-field">
+              <legend class="b-label">Where you'll use it</legend>
+              <div class="b-radios">
+                <label><input type="radio" name="b-target" value="claude-code" checked> Claude Code</label>
+                <label><input type="radio" name="b-target" value="portable"> claude.ai and the Claude API too <span class="b-opt">Fewer fields allowed</span></label>
+              </div>
+            </fieldset>
+          </details>
+
+          <div class="b-actions">
+            <button id="b-ai" class="btn btn-install" type="submit" data-mode="ai">Write it with AI</button>
+            <button id="b-template" class="btn btn-quiet" type="submit" data-mode="template">Write it from a template</button>
+            <button id="b-copy-prompt" class="btn btn-quiet" type="button">Copy a prompt for Claude</button>
+          </div>
+          <p id="b-form-msg" class="b-hint" role="status"></p>
+        </form>
+
+        <section id="b-result" class="b-result" hidden aria-labelledby="b-result-title"></section>
+
+        <section class="b-paste" aria-labelledby="b-paste-title">
+          <h3 id="b-paste-title">Check a skill you already have</h3>
+          <p class="b-hint">Paste Claude's answer to the copied prompt, or any SKILL.md, and Skills Hub checks it the same way.</p>
+          <textarea id="b-paste-text" rows="6" spellcheck="false" placeholder="---&#10;name: ...&#10;description: ...&#10;---"></textarea>
+          <div class="b-actions"><button id="b-paste-check" class="btn btn-quiet" type="button">Check it</button></div>
+        </section>
+      </section>
+
+      <section id="guide" class="guide" hidden aria-label="Install manually"></section>
+    </main>
+  </div>
+
+  <dialog id="confirm" class="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">Add a plugin source?</h2>
+      <p id="confirm-body"></p>
+      <ul id="confirm-findings" class="findings" role="list" hidden></ul>
+      <pre id="confirm-cmd" class="cmd"></pre>
+      <div class="confirm-actions">
+        <button class="btn btn-quiet" value="cancel" type="submit">Cancel</button>
+        <button class="btn btn-install" value="ok" type="submit" id="confirm-ok">Add and install</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="ai-dialog" class="confirm" aria-labelledby="ai-title">
+    <form id="ai-form" method="dialog">
+      <h2 id="ai-title">AI settings</h2>
+      <p class="b-hint">AI writes better skills. Without it, Skills Hub uses templates, or you can copy a prompt into Claude. Keys are saved in <code id="ai-file">~/.config/skills-hub/ai.json</code>, readable only by you, and never shown again.</p>
+      <fieldset class="b-field">
+        <legend class="b-label">Use</legend>
+        <div class="b-radios">
+          <label><input type="radio" name="ai-provider" value="auto"> Whatever is set up <span class="b-opt">Foundry first, then the Claude API</span></label>
+          <label><input type="radio" name="ai-provider" value="foundry"> Microsoft Foundry</label>
+          <label><input type="radio" name="ai-provider" value="anthropic"> Claude API</label>
+          <label><input type="radio" name="ai-provider" value="off"> No AI</label>
+        </div>
+      </fieldset>
+      <fieldset class="b-field" id="ai-foundry">
+        <legend class="b-label">Microsoft Foundry</legend>
+        <label class="b-sub"><span>Resource name</span><input id="ai-resource" type="text" maxlength="63" autocomplete="off" spellcheck="false" placeholder="my-foundry-resource"></label>
+        <div class="b-radios">
+          <label><input type="radio" name="ai-auth" value="azure-cli"> Sign in with my Azure login <span class="b-opt">az login</span></label>
+          <label><input type="radio" name="ai-auth" value="key"> API key</label>
+        </div>
+        <label class="b-sub" id="ai-fkey-wrap"><span>Foundry API key <span id="ai-fkey-state" class="b-opt"></span></span><input id="ai-fkey" type="password" autocomplete="off" spellcheck="false"></label>
+      </fieldset>
+      <fieldset class="b-field" id="ai-anthropic">
+        <legend class="b-label">Claude API</legend>
+        <p class="b-hint">Uses <code>ant auth login</code> or ANTHROPIC_API_KEY if set; otherwise paste a key.</p>
+        <label class="b-sub"><span>API key <span id="ai-akey-state" class="b-opt"></span></span><input id="ai-akey" type="password" autocomplete="off" spellcheck="false"></label>
+      </fieldset>
+      <label class="b-sub"><span>Model or deployment</span><input id="ai-model" type="text" maxlength="80" autocomplete="off" spellcheck="false"></label>
+      <label class="b-sub"><span>If Claude declines, retry with</span><input id="ai-fallback" type="text" maxlength="80" autocomplete="off" spellcheck="false"></label>
+      <p id="ai-msg" class="b-hint" role="status"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-quiet" value="cancel" type="submit" formnovalidate>Close</button>
+        <button class="btn btn-quiet" id="ai-test" type="button">Test connection</button>
+        <button class="btn btn-install" id="ai-save" type="button">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
